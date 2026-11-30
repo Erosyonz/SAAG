@@ -1,0 +1,704 @@
+/* ==========================================================
+   home.css - SA-AG theme: black, white, green
+   Green: #10b981 (main)  #34d399 (light)  #064e3b (deep)
+   ========================================================== */
+
+body {
+    font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+    font-family: 'Bricolage Grotesque', 'DM Sans', ui-sans-serif, sans-serif;
+    letter-spacing: -0.01em;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+}
+
+/* ---------- Sidebar ---------- */
+.nav-link.active {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+}
+
+/* ---------- Map controls (zoom) ---------- */
+.leaflet-top.leaflet-left {
+    margin-top: 64px;
+}
+
+.leaflet-control-zoom {
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+.leaflet-control-zoom a {
+    background: #000 !important;
+    color: #fff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+}
+
+.leaflet-control-zoom a:hover {
+    background: #10b981 !important;
+    color: #000 !important;
+}
+
+/* ---------- Popups ---------- */
+.leaflet-popup-content-wrapper {
+    background: #000;
+    color: #fff;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.leaflet-popup-tip {
+    background: #000;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.leaflet-popup-content {
+    margin: 14px 16px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+    color: #a1a1aa;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+    color: #fff;
+}
+
+.trail-popup-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.trail-popup-text {
+    margin: 0 0 10px;
+    color: #d4d4d8;
+}
+
+.trail-popup-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.trail-popup-stat {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.popup-photo {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+/* ---------- Map pins ---------- */
+.start-pin {
+    width: 36px;
+    height: 36px;
+    background: #10b981;
+    border: 3px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.start-pin.is-other {
+    background: #fff;
+    border-color: #000;
+}
+
+.start-pin span {
+    transform: rotate(45deg);
+    font-size: 14px;
+}
+
+.waypoint-pin {
+    width: 28px;
+    height: 28px;
+    background: #fff;
+    color: #000;
+    border: 3px solid #10b981;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.live-dot {
+    width: 18px;
+    height: 18px;
+    background: #10b981;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: live-pulse 1.8s ease-out infinite;
+}
+
+@keyframes live-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    100% { box-shadow: 0 0 0 22px rgba(16, 185, 129, 0); }
+}
+
+/* ---------- Trail cards ---------- */
+.trail-card-fallback {
+    background:
+        repeating-radial-gradient(circle at 30% 120%,
+            rgba(16, 185, 129, 0.0) 0 14px,
+            rgba(16, 185, 129, 0.28) 14px 16px),
+        linear-gradient(160deg, #064e3b 0%, #000 75%);
+}
+
+.trail-card.is-active {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+}
+
+.hide-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #10b981 transparent;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+    height: 6px;
+}
+
+.hide-scrollbar::-webkit-scrollbar-thumb {
+    background: #10b981;
+    border-radius: 999px;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+@keyframes skeleton-shimmer {
+    to { background-position: -200% 0; }
+}
+
+/* ---------- Respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .live-dot, .skeleton {
+        animation: none;
+    }
+    * {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* ---------- Route start / end ---------- */
+.end-pin {
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    border: 3px solid #000;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.end-pin span {
+    transform: rotate(45deg);
+    font-size: 15px;
+}
+
+.leaflet-tooltip.pin-tag {
+    background: #000;
+    color: #fff;
+    border: 1px solid #10b981;
+    border-radius: 8px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.leaflet-tooltip-right.pin-tag::before {
+    border-right-color: #10b981;
+}
+
+/* ---------- Route popup ---------- */
+.trail-popup-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.trail-popup-grid div {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+}
+
+.trail-popup-grid strong {
+    display: block;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 15px;
+    line-height: 1.1;
+}
+
+.trail-popup-grid span {
+    display: block;
+    font-size: 11px;
+    color: #a1a1aa;
+    margin-top: 2px;
+}
+
+.trail-popup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.trail-popup-owner {
+    font-size: 12px;
+    color: #a1a1aa;
+}
+
+/* ---------- Follow a route (directions) ---------- */
+.nav-marker {
+    position: relative;
+    width: 18px;
+    height: 18px;
+}
+
+.nav-heading {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    opacity: 0;
+    transition: transform 0.3s linear, opacity 0.3s;
+    pointer-events: none;
+}
+
+.nav-heading::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    margin-left: -10px;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 18px solid #34d399;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+/* ---------- Map style switch (satellite / OpenStreetMap) ---------- */
+.map-style-switch {
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+.map-style-switch button {
+    display: block;
+    background: #000;
+    color: #fff;
+    border: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.map-style-switch button:hover {
+    background: #10b981;
+    color: #000;
+}
+
+/* ---------- Map credits (required by OpenStreetMap and Esri) ---------- */
+.leaflet-container .leaflet-control-attribution {
+    background: rgba(0, 0, 0, 0.7);
+    color: #a1a1aa;
+    font-size: 10px;
+    border-radius: 8px 0 0 0;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+    color: #6ee7b7;
+}
+
+/* ==========================================================
+   Route popup (bigger, black and green)
+   ========================================================== */
+.leaflet-container .leaflet-popup-content-wrapper {
+    background: #000;
+    color: #fff;
+    border: 1px solid rgba(16, 185, 129, 0.6);
+    border-radius: 20px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+.leaflet-container .leaflet-popup-tip {
+    background: #000;
+    border: 1px solid rgba(16, 185, 129, 0.6);
+}
+
+.leaflet-container .leaflet-popup-content {
+    margin: 22px 24px 20px;
+    width: 300px !important;
+    font-size: 14px;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+    top: 12px;
+    right: 12px;
+    color: #a1a1aa;
+    font-size: 20px;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+    color: #34d399;
+}
+
+.leaflet-container .trail-popup-title {
+    font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #fff;
+    margin: 0 20px 6px 0;
+}
+
+.leaflet-container .trail-popup-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e4e4e7;
+    margin: 0 0 4px;
+}
+
+.leaflet-container .trail-popup-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.leaflet-container .trail-popup-grid div {
+    background: #111;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+}
+
+.leaflet-container .trail-popup-grid strong {
+    display: block;
+    font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+    font-size: 22px;
+    line-height: 1.1;
+    color: #34d399;
+}
+
+.leaflet-container .trail-popup-grid span {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.leaflet-container .trail-popup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.leaflet-container .trail-popup-stat {
+    background: #10b981;
+    color: #000;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.leaflet-container a.trail-popup-owner {
+    background: #fff;
+    color: #000;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+
+
+.leaflet-container a.trail-popup-owner:hover {
+    background: #10b981;
+    color: #000;
+    text-decoration: none;
+}
+
+.leaflet-container span.trail-popup-owner {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* ==========================================================
+   Waypoint and route-end popups (photo on top, text below)
+   ========================================================== */
+
+/* Let the photo reach the edges of the popup */
+.leaflet-container .pin-popup .leaflet-popup-content-wrapper {
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.leaflet-container .pin-popup .leaflet-popup-content {
+    margin: 0;
+    width: 280px !important;
+}
+
+/* Round close button that stays readable on top of a photo */
+.leaflet-container .pin-popup a.leaflet-popup-close-button {
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 28px;
+    text-align: center;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+}
+
+.leaflet-container .pin-popup a.leaflet-popup-close-button:hover {
+    background: #10b981;
+    color: #000;
+}
+
+/* ---------- Photo ---------- */
+.pin-photo-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    border: 0;
+    background: #18181b;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.pin-photo-frame:disabled {
+    cursor: default;
+}
+
+.pin-photo-frame.is-loading {
+    background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.leaflet-container .pin-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+}
+
+.pin-photo-frame:hover .pin-photo {
+    transform: scale(1.04);
+}
+
+/* Dark fade at the top so the close button is easy to see */
+.pin-photo-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 40%);
+    pointer-events: none;
+}
+
+.pin-photo-hint {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pin-photo-frame.is-broken {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: auto;
+    height: 84px;
+    background:
+        repeating-radial-gradient(circle at 30% 120%,
+            rgba(16, 185, 129, 0.0) 0 14px,
+            rgba(16, 185, 129, 0.28) 14px 16px),
+        linear-gradient(160deg, #064e3b 0%, #000 75%);
+}
+
+.pin-photo-frame.is-broken::after,
+.pin-photo-frame.is-broken .pin-photo-hint {
+    display: none;
+}
+
+.pin-photo-missing {
+    font-size: 12px;
+    font-weight: 600;
+    color: #d4d4d8;
+}
+
+/* ---------- Text area ---------- */
+.pin-body {
+    padding: 16px 18px 18px;
+}
+
+.pin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.pin-badge.is-end {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.leaflet-container .pin-popup .trail-popup-title {
+    font-size: 20px;
+    margin: 10px 0 6px;
+}
+
+.leaflet-container .pin-popup .trail-popup-text {
+    max-height: 96px;
+    overflow-y: auto;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.leaflet-container .pin-popup .trail-popup-text.is-empty {
+    color: #71717a;
+    font-style: italic;
+}
+
+.pin-chip-row {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Full-size photo viewer ---------- */
+.photo-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(4px);
+}
+
+.photo-viewer-image {
+    max-width: 100%;
+    max-height: 80vh;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    object-fit: contain;
+}
+
+.photo-viewer-caption {
+    margin: 0;
+    color: #fff;
+    font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.photo-viewer-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    background: #000;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.photo-viewer-close:hover {
+    background: #10b981;
+    color: #000;
+}
