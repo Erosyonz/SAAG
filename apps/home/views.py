@@ -360,6 +360,34 @@ def get_image_url(stored_path):
         return None
 
 
+IMAGE_ENDINGS = ('.jpg', '.jpeg', '.png', '.webp', '.gif')
+
+
+def get_account_photo(account):
+    """Find the account's profile picture and return a link the browser can open."""
+    likely_names = ['profile_image', 'profile_picture', 'profile_pic',
+                    'profile_photo', 'image', 'photo', 'avatar']
+    all_names = likely_names + [field.name for field in account._meta.fields]
+
+    for field_name in all_names:
+        value = getattr(account, field_name, None)
+        if not value:
+            continue
+
+        if hasattr(value, 'url'):                  # an ImageField or FileField
+            try:
+                return value.url
+            except ValueError:
+                continue
+
+        text = str(value).strip()                  # a text field with a link or path
+        if not text.lower().split('?')[0].endswith(IMAGE_ENDINGS):
+            continue
+        if text.startswith(('http://', 'https://', '/')):
+            return text
+        return get_image_url(text)
+
+    return None
 # MAP PIN + TRAIL CARD DATA
 # Default: every route is shown so people can discover trails.
 # To show only the logged-in user's routes, call this URL with ?mine=1
@@ -422,6 +450,7 @@ def route_map_data(request):
             ),
             'created_at': route.created_at.isoformat(),
             'cover_image': cover_image,
+            'created_by_image': get_account_photo(route.account),
 
             
             'coordinates': [

@@ -21,3 +21,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+staticfiles/
+BASELINE_COMMIT.TXT
+db.sqlite3
+GIT_ALL_COMMITTED_CHANGES.patch
