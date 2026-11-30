@@ -686,6 +686,14 @@ const PIN_POPUP_OPTIONS = {
     maxWidth: 280
 };
 
+// The route popup (opens when you tap a route's start pin)
+const ROUTE_POPUP_OPTIONS = {
+    autoPan: false,
+    className: 'route-popup-wrap',
+    minWidth: 320,
+    maxWidth: 320
+};
+
 // The server may name the photo field differently, so check the common names
 function getWaypointPhoto(waypoint) {
     return waypoint.image || waypoint.image_url || waypoint.photo || waypoint.photo_url || '';
@@ -1130,29 +1138,77 @@ function buildEndPopup(route, gapMeters) {
         </div>`;
 }
 
+// The server may name the owner's profile photo differently, so check the common names
+function getOwnerPhoto(route) {
+    return route.created_by_image || route.created_by_photo || route.created_by_avatar ||
+        route.creator_image || route.creator_photo || route.owner_image || route.owner_photo ||
+        route.profile_image || route.profile_photo || route.profile_image_url || route.avatar || '';
+}
+
 function buildRoutePopup(route) {
     const climbMeters = Math.round(Number(route.elevation || 0));
-    const ownerText = route.is_mine ? 'Your route' : `By ${escapeHtml(route.created_by)}`;
+    const ownerName = route.is_mine ? 'You' : escapeHtml(route.created_by || 'Unknown');
+    const ownerInitial = escapeHtml((route.is_mine ? 'Y' : (route.created_by || '?').trim().charAt(0)).toUpperCase());
+    const ownerLabel = route.is_mine ? 'Recorded by' : 'Created by';
+    const ownerPhoto = getOwnerPhoto(route);
+    const difficultyClass = 'is-' + String(route.difficulty || 'moderate').toLowerCase().replace(/[^a-z]/g, '');
+    const waypointCount = (route.waypoints || []).length;
+
+    const waypointChip = waypointCount > 0
+        ? `<span class="route-popup-chip">&#9733; ${waypointCount} waypoint${waypointCount === 1 ? '' : 's'}</span>`
+        : '';
+
+    // The first letter sits under the photo, so it shows if the photo is missing or cannot load
+    const avatar = `
+        <span class="route-popup-avatar">
+            <span class="route-popup-initial">${ownerInitial}</span>
+            ${ownerPhoto ? `<img src="${escapeHtml(ownerPhoto)}" alt="${ownerName}" onerror="this.remove()">` : ''}
+        </span>`;
+
+    const ownerText = `
+        <span class="route-popup-owner-text">
+            <small>${ownerLabel}</small>
+            <b>${ownerName}</b>
+        </span>`;
 
     const owner = route.profile_url
-        ? `<a class="trail-popup-owner" href="${escapeHtml(route.profile_url)}" title="Open profile">${ownerText} &rarr;</a>`
-        : `<span class="trail-popup-owner">${ownerText}</span>`;
+        ? `<a class="route-popup-owner" href="${escapeHtml(route.profile_url)}" title="Open profile">
+               ${avatar}
+               ${ownerText}
+               <span class="route-popup-action">View profile</span>
+           </a>`
+        : `<div class="route-popup-owner">
+               ${avatar}
+               ${ownerText}
+           </div>`;
+
+    // The route's cover photo (the first waypoint photo). It disappears if it cannot load.
+    const coverPhoto = route.cover_image
+        ? `<button type="button" class="route-popup-photo" data-full="${escapeHtml(route.cover_image)}" title="Tap to enlarge">
+               <img src="${escapeHtml(route.cover_image)}" alt="${escapeHtml(route.name)}"
+                    onerror="this.closest('.route-popup-photo').remove()">
+           </button>`
+        : '';
 
     return `
-        <div>
-            <p class="trail-popup-title">${escapeHtml(route.name)}</p>
-            ${route.description ? `<p class="trail-popup-text">${escapeHtml(route.description)}</p>` : ''}
+        <div class="route-popup">
+            ${coverPhoto}
+            <div class="route-popup-top">
+                <div class="route-popup-tags">
+                    <span class="route-popup-badge ${difficultyClass}">${escapeHtml(route.difficulty)}</span>
+                    ${waypointChip}
+                </div>
+                <p class="route-popup-title">${escapeHtml(route.name)}</p>
+                ${route.description ? `<p class="route-popup-description">${escapeHtml(route.description)}</p>` : ''}
+            </div>
 
-            <div class="trail-popup-grid">
+            <div class="route-popup-stats">
                 <div><strong>${Number(route.total_distance).toFixed(2)}</strong><span>km</span></div>
                 <div><strong>${formatMinutes(route.estimated_time)}</strong><span>time</span></div>
                 <div><strong>${climbMeters}</strong><span>m climb</span></div>
             </div>
 
-            <div class="trail-popup-footer">
-                <span class="trail-popup-stat">${escapeHtml(route.difficulty)}</span>
-                ${owner}
-            </div>
+            ${owner}
         </div>`;
 }
 
@@ -1240,7 +1296,13 @@ function displaySavedRoute(route) {
         zIndexOffset: 1000
     }).addTo(map);
 
-    startMarker.bindPopup(buildRoutePopup(route), { autoPan: false });
+    startMarker.bindPopup(buildRoutePopup(route), ROUTE_POPUP_OPTIONS);
+    startMarker.on('popupopen', (event) => {
+        const photoButton = event.popup.getElement().querySelector('.route-popup-photo');
+        if (photoButton) {
+            photoButton.onclick = () => openPhotoViewer(photoButton.dataset.full, route.name);
+        }
+    });
     startMarker.on('click', () => focusTrail(route.route_id));
 
         // A thin line that is always visible, so you can see the walked path without tapping
