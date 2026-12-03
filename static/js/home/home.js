@@ -752,52 +752,55 @@ function openPhotoViewer(imageUrl, caption) {
     closeButton.focus();
 }
 
+// The photo box used at the top of the waypoint popup and the route-end popup
+function buildPinPhoto(name, imageUrl) {
+    const photoButton = document.createElement('button');
+    photoButton.type = 'button';
+    photoButton.className = 'pin-photo-frame is-loading';
+    photoButton.title = 'Tap to enlarge';
+    photoButton.setAttribute('aria-label', 'Enlarge photo of ' + (name || 'this spot'));
+
+    const photo = document.createElement('img');
+    photo.className = 'pin-photo';
+    photo.alt = name || 'Photo';
+
+    photo.addEventListener('load', () => {
+        photoButton.classList.remove('is-loading');
+    });
+
+    photo.addEventListener('error', () => {
+        photoButton.classList.remove('is-loading');
+        photoButton.classList.add('is-broken');
+        photoButton.disabled = true;
+        photoButton.title = '';
+        photo.remove();
+        const message = document.createElement('span');
+        message.className = 'pin-photo-missing';
+        message.textContent = 'Photo could not be loaded';
+        photoButton.appendChild(message);
+    });
+
+    photo.src = imageUrl;
+    photoButton.appendChild(photo);
+
+    const hint = document.createElement('span');
+    hint.className = 'pin-photo-hint';
+    hint.textContent = 'Enlarge';
+    photoButton.appendChild(hint);
+
+    photoButton.addEventListener('click', () => {
+        openPhotoViewer(imageUrl, name || 'Photo');
+    });
+
+    return photoButton;
+}
+
 function buildWaypointPopup(name, description, imageUrl) {
     const popup = document.createElement('div');
     popup.className = 'pin-card';
 
-    // ----- Photo (top of the card) -----
-    if (imageUrl) {
-        const photoButton = document.createElement('button');
-        photoButton.type = 'button';
-        photoButton.className = 'pin-photo-frame is-loading';
-        photoButton.title = 'Tap to enlarge';
-        photoButton.setAttribute('aria-label', 'Enlarge photo of ' + (name || 'this waypoint'));
-
-        const photo = document.createElement('img');
-        photo.className = 'pin-photo';
-        photo.alt = name || 'Waypoint photo';
-
-        photo.addEventListener('load', () => {
-            photoButton.classList.remove('is-loading');
-        });
-
-        photo.addEventListener('error', () => {
-            photoButton.classList.remove('is-loading');
-            photoButton.classList.add('is-broken');
-            photoButton.disabled = true;
-            photoButton.title = '';
-            photo.remove();
-            const message = document.createElement('span');
-            message.className = 'pin-photo-missing';
-            message.textContent = 'Photo could not be loaded';
-            photoButton.appendChild(message);
-        });
-
-        photo.src = imageUrl;
-        photoButton.appendChild(photo);
-
-        const hint = document.createElement('span');
-        hint.className = 'pin-photo-hint';
-        hint.textContent = 'Enlarge';
-        photoButton.appendChild(hint);
-
-        photoButton.addEventListener('click', () => {
-            openPhotoViewer(imageUrl, name || 'Waypoint photo');
-        });
-
-        popup.appendChild(photoButton);
-    }
+        // ----- Photo (top of the card) -----
+    if (imageUrl) popup.appendChild(buildPinPhoto(name, imageUrl));
 
     // ----- Text (bottom of the card) -----
     const body = document.createElement('div');
@@ -1066,6 +1069,7 @@ async function loadSavedRoutes({ quiet = false } = {}) {
             map.removeLayer(trail.startMarker);
             map.removeLayer(trail.detailsLayer);
             if (trail.previewLine) map.removeLayer(trail.previewLine);
+            if (trail.endMarker) map.removeLayer(trail.endMarker);   // <-- new
         });
         savedTrails.clear();
         focusedRouteId = null;
@@ -1123,19 +1127,31 @@ function formatDistance(meters) {
 }
 
 function buildEndPopup(route, gapMeters) {
-    return `
-        <div class="pin-card">
-            <div class="pin-body">
-                <span class="pin-badge is-end">&#127937; Route end</span>
-                <p class="trail-popup-title">${escapeHtml(route.name)}</p>
-                <p class="trail-popup-text">
-                    The route finishes here, in a straight line from where it started.
-                </p>
-                <div class="pin-chip-row">
-                    <span class="trail-popup-stat">${formatDistance(gapMeters)} from start</span>
-                </div>
-            </div>
+    const card = document.createElement('div');
+    card.className = 'pin-card';
+
+    // Use the photo of the last waypoint that has one (usually the summit or final spot)
+    const waypointsWithPhoto = (route.waypoints || []).filter((waypoint) => getWaypointPhoto(waypoint));
+    const endWaypoint = waypointsWithPhoto[waypointsWithPhoto.length - 1];
+
+    if (endWaypoint) {
+        card.appendChild(buildPinPhoto(endWaypoint.name || route.name, getWaypointPhoto(endWaypoint)));
+    }
+
+    const body = document.createElement('div');
+    body.className = 'pin-body';
+    body.innerHTML = `
+        <span class="pin-badge is-end">&#127937; Route end</span>
+        <p class="trail-popup-title">${escapeHtml(route.name)}</p>
+        <p class="trail-popup-text">
+            The route finishes here, in a straight line from where it started.
+        </p>
+        <div class="pin-chip-row">
+            <span class="trail-popup-stat">${formatDistance(gapMeters)} from start</span>
         </div>`;
+    card.appendChild(body);
+
+    return card;
 }
 
 // The server may name the owner's profile photo differently, so check the common names
@@ -1273,10 +1289,7 @@ function displaySavedRoute(route) {
                 }).addTo(detailsLayer);
             }
 
-            L.marker(lastPoint, { icon: createEndIcon(), zIndexOffset: 900 })
-                .addTo(detailsLayer)
-                .bindPopup(buildEndPopup(route, gapMeters), PIN_POPUP_OPTIONS)
-                .bindTooltip('End', PIN_TAG_OPTIONS);
+            
         }
     }
 
@@ -1306,7 +1319,10 @@ function displaySavedRoute(route) {
     startMarker.on('click', () => focusTrail(route.route_id));
 
         // A thin line that is always visible, so you can see the walked path without tapping
+   // A thin line and an end pin that are always visible, even when the trail is not selected
     let previewLine = null;
+    let endMarker = null;
+
     if (hasPath) {
         previewLine = L.polyline(points, {
             color: '#10b981',
@@ -1314,9 +1330,16 @@ function displaySavedRoute(route) {
             opacity: 0.7,
             interactive: false
         }).addTo(map);
+
+        if (!endsNearStart) {
+            endMarker = L.marker(lastPoint, { icon: createEndIcon(), zIndexOffset: 900 })
+                .addTo(map)
+                .bindPopup(buildEndPopup(route, gapMeters), PIN_POPUP_OPTIONS)
+                .bindTooltip('End', PIN_TAG_OPTIONS);
+        }
     }
 
-    savedTrails.set(route.route_id, { route, startMarker, detailsLayer, points, endsNearStart, previewLine });
+        savedTrails.set(route.route_id, { route, startMarker, detailsLayer, points, endsNearStart, previewLine, endMarker });
 }
 
 function focusTrail(routeId) {
