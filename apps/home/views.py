@@ -18,6 +18,7 @@ from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from apps.accounts.models import Route
 from django.urls import reverse
+from apps.accounts.models import UserCompletedRoute
 
 
 
@@ -324,6 +325,11 @@ def finish_route(request, route_id):
             'estimated_time'
         ])
 
+        UserCompletedRoute.objects.get_or_create(
+            account=route.account,
+            route=route,
+            defaults={'status': 'Completed'},
+        )
 
         return JsonResponse({
             'success': True,
@@ -338,6 +344,41 @@ def finish_route(request, route_id):
             'message': str(error)
         }, status=400)
 
+# ==========================================
+# MARK A FOLLOWED ROUTE AS COMPLETED
+# ==========================================
+
+@login_required
+@require_POST
+def complete_followed_route(request, route_id):
+    route = get_object_or_404(Route, route_id=route_id)
+
+    rating = None
+    if request.body:
+        try:
+            rating = json.loads(request.body).get('rating')
+            if rating is not None:
+                rating = int(rating)
+                if not 1 <= rating <= 5:
+                    raise ValueError('Rating must be from 1 to 5.')
+        except (ValueError, TypeError, json.JSONDecodeError) as error:
+            return JsonResponse({'success': False, 'message': str(error)}, status=400)
+
+    completed, created = UserCompletedRoute.objects.get_or_create(
+        account=request.user,
+        route=route,
+        defaults={'status': 'Completed'},
+    )
+
+    if rating is not None:
+        completed.rating = rating
+        completed.save(update_fields=['rating'])
+
+    return JsonResponse({
+        'success': True,
+        'already_completed': not created,
+        'rating': completed.rating
+    })
 
 # MAP PIN LOCATION DATA
 
