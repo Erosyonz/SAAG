@@ -12,7 +12,8 @@ const URLS = {
     createRoute: '/home/routes/create/',
     saveCoordinate: (routeId) => `/home/routes/${routeId}/coordinates/`,
     saveWaypoint: (routeId) => `/home/routes/${routeId}/waypoints/`,
-    finishRoute: (routeId) => `/home/routes/${routeId}/finish/`
+    finishRoute: (routeId) => `/home/routes/${routeId}/finish/`,
+    completeRoute: (routeId) => `/home/routes/${routeId}/completed/`
 };
 
 const DEFAULT_MAP_CENTER = [10.3157, 123.8907];
@@ -2202,6 +2203,16 @@ function showFollowPanel(routeName) {
                 </div>
             </div>
 
+            <div id="follow-rating" class="hidden mt-3 rounded-lg bg-white/10 py-3 text-center">
+                <p class="text-xs text-zinc-300 mb-1">How was this route?</p>
+                <div id="follow-stars" class="flex justify-center gap-1">
+                    <button type="button" data-value="1" aria-label="1 star" class="text-3xl leading-none text-zinc-600 hover:text-emerald-400 transition-colors">&#9733;</button>
+                    <button type="button" data-value="2" aria-label="2 stars" class="text-3xl leading-none text-zinc-600 hover:text-emerald-400 transition-colors">&#9733;</button>
+                    <button type="button" data-value="3" aria-label="3 stars" class="text-3xl leading-none text-zinc-600 hover:text-emerald-400 transition-colors">&#9733;</button>
+                    <button type="button" data-value="4" aria-label="4 stars" class="text-3xl leading-none text-zinc-600 hover:text-emerald-400 transition-colors">&#9733;</button>
+                    <button type="button" data-value="5" aria-label="5 stars" class="text-3xl leading-none text-zinc-600 hover:text-emerald-400 transition-colors">&#9733;</button>
+                </div>
+            </div>
             <p id="follow-title" class="text-xs text-zinc-500 mt-3 truncate"></p>
 
             <ul id="follow-steps" class="hidden mt-2 max-h-48 overflow-y-auto space-y-1"></ul>
@@ -2243,11 +2254,16 @@ function showFollowPanel(routeName) {
         });
 
         byId('follow-stop-btn').addEventListener('click', stopFollowRoute);
+        byId('follow-stars').addEventListener('click', (event) => {
+            const star = event.target.closest('button[data-value]');
+            if (star) saveFollowRating(Number(star.dataset.value));
+        });
     }
 
     byId('follow-title').textContent = routeName;
     byId('follow-steps').classList.add('hidden');
     byId('follow-steps').innerHTML = '';
+    byId('follow-rating').classList.add('hidden');
 
     setFollowBanner({
         stage: 'Getting ready',
@@ -2343,7 +2359,7 @@ function startFollowRoute(routeId) {
     const points = trail.points;
     const guide = buildTrailGuide(trail);
 
-    followTrail = { name: trail.route.name, points, totalMeters: guide.total, guide };
+    followTrail = { routeId, name: trail.route.name, points, totalMeters: guide.total, guide };
     followGuide = null;
     followProgress = 0;
     followStage = 'to-start';
@@ -2435,9 +2451,77 @@ function stopFollowRoute() {
 
     if (!isRecording) byId('hero-cards-container').classList.remove('hidden');
 }
+// Saves the route in the person's finished routes
+// Colors the stars up to the chosen number
+function paintStars(rating) {
+    document.querySelectorAll('#follow-stars button').forEach((star) => {
+        const isFilled = Number(star.dataset.value) <= rating;
+        star.classList.toggle('text-emerald-400', isFilled);
+        star.classList.toggle('text-zinc-600', !isFilled);
+    });
+}
+
+// Saves the route in the person's finished routes, then lets them rate it
+async function saveFollowedRouteAsCompleted(routeId) {
+    try {
+        const response = await fetch(URLS.completeRoute(routeId), {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Could not save this finished route.');
+        }
+
+        paintStars(result.rating || 0);
+        byId('follow-rating').classList.remove('hidden');
+
+        showToast(
+            result.already_completed
+                ? 'You already finished this route before.'
+                : 'Added to your finished routes.',
+            'success'
+        );
+    } catch (error) {
+        console.error('Finished route saving error:', error);
+        showToast('You arrived, but the finished route was not saved.', 'error');
+    }
+}
+
+// Saves the star rating the person tapped
+async function saveFollowRating(value) {
+    if (!followTrail) return;
+
+    const previousStars = document.querySelectorAll('#follow-stars .text-emerald-400').length;
+    paintStars(value);
+
+    try {
+        const response = await fetch(URLS.completeRoute(followTrail.routeId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ rating: value })
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Could not save your rating.');
+        }
+
+        showToast(`Thanks! You rated this route ${value} out of 5.`, 'success');
+    } catch (error) {
+        console.error('Rating saving error:', error);
+        paintStars(previousStars);   // put the old stars back
+        showToast(error.message, 'error');
+    }
+}
 
 function finishFollowing() {
     followStage = 'arrived';
+    saveFollowedRouteAsCompleted(followTrail.routeId); 
 
     if (followWatcher !== null) {
         navigator.geolocation.clearWatch(followWatcher);

@@ -20,6 +20,10 @@ urlpatterns = [
     path('routes/<int:route_id>/finish/',
          views.finish_route,
          name='finish_route'),
+
+     path('routes/<int:route_id>/completed/', 
+          views.complete_followed_route, 
+          name='complete_followed_route'),
          
      path('api/routes/map/', 
           views.route_map_data, 
